@@ -96,14 +96,23 @@ function createSeededRng(seed) {
   };
 }
 
+// Physics simulation parameters
+const G = 0.01; // Gravitational constant (scaled for simulation)
+const dt = 0.01; // Time step
+const softening = 0.01; // Softening parameter to avoid division by zero
+const mass = 1.0; // Unit mass for all points
+
+// Physics state
+let pointCount = 250; // Reduced from 5000 to 5% for better performance
+let positions = new Float32Array(pointCount * 3);
+let velocities = new Float32Array(pointCount * 3);
+let accelerations = new Float32Array(pointCount * 3);
+
 // Generate deterministic point sprites in a unit cube
 function createPointCloud() {
   const rng = createSeededRng(0x1234abcd); // fixed seed => same distribution every visit
-  const pointCount = 5000;
 
-  const positions = new Float32Array(pointCount * 3);
   const colors = new Float32Array(pointCount * 3);
-
   const color = new THREE.Color();
 
   for (let i = 0; i < pointCount; i++) {
@@ -116,6 +125,16 @@ function createPointCloud() {
     positions[i3 + 0] = x;
     positions[i3 + 1] = y;
     positions[i3 + 2] = z;
+
+    // Initialize velocities to zero (or small random values for initial motion)
+    velocities[i3 + 0] = 0;
+    velocities[i3 + 1] = 0;
+    velocities[i3 + 2] = 0;
+
+    // Initialize accelerations to zero
+    accelerations[i3 + 0] = 0;
+    accelerations[i3 + 1] = 0;
+    accelerations[i3 + 2] = 0;
 
     // Soft color gradient based on height (y) - brighter colors
     const t = (y + cubeSize / 2) / cubeSize; // normalize 0..1
@@ -150,7 +169,78 @@ function createPointCloud() {
   return points;
 }
 
-createPointCloud();
+const pointsObject = createPointCloud();
+const positionAttribute = pointsObject.geometry.getAttribute("position");
+
+// Physics update function - calculates gravitational forces and updates positions
+function updatePhysics() {
+  // Reset accelerations
+  for (let i = 0; i < pointCount * 3; i++) {
+    accelerations[i] = 0;
+  }
+
+  // Calculate gravitational forces between all pairs
+  for (let i = 0; i < pointCount; i++) {
+    const i3 = i * 3;
+    const xi = positions[i3 + 0];
+    const yi = positions[i3 + 1];
+    const zi = positions[i3 + 2];
+
+    for (let j = i + 1; j < pointCount; j++) {
+      const j3 = j * 3;
+      const xj = positions[j3 + 0];
+      const yj = positions[j3 + 1];
+      const zj = positions[j3 + 2];
+
+      // Vector from i to j
+      const dx = xj - xi;
+      const dy = yj - yi;
+      const dz = zj - zi;
+
+      // Distance squared (with softening)
+      const rSquared = dx * dx + dy * dy + dz * dz + softening * softening;
+      const r = Math.sqrt(rSquared);
+      const rCubed = rSquared * r;
+
+      // Force magnitude: F = G * m1 * m2 / r^2
+      // Since m1 = m2 = 1, F = G / r^2
+      const force = G / rCubed;
+
+      // Force components
+      const fx = force * dx;
+      const fy = force * dy;
+      const fz = force * dz;
+
+      // Update accelerations (F = ma, so a = F/m, and m = 1, so a = F)
+      accelerations[i3 + 0] += fx;
+      accelerations[i3 + 1] += fy;
+      accelerations[i3 + 2] += fz;
+
+      accelerations[j3 + 0] -= fx; // Opposite force on j
+      accelerations[j3 + 1] -= fy;
+      accelerations[j3 + 2] -= fz;
+    }
+  }
+
+  // Update velocities and positions using Verlet integration (or Euler)
+  for (let i = 0; i < pointCount; i++) {
+    const i3 = i * 3;
+
+    // Update velocity: v = v + a * dt
+    velocities[i3 + 0] += accelerations[i3 + 0] * dt;
+    velocities[i3 + 1] += accelerations[i3 + 1] * dt;
+    velocities[i3 + 2] += accelerations[i3 + 2] * dt;
+
+    // Update position: p = p + v * dt
+    positions[i3 + 0] += velocities[i3 + 0] * dt;
+    positions[i3 + 1] += velocities[i3 + 1] * dt;
+    positions[i3 + 2] += velocities[i3 + 2] * dt;
+  }
+
+  // Update Three.js geometry
+  positionAttribute.array.set(positions);
+  positionAttribute.needsUpdate = true;
+}
 
 // Resize handling
 function onWindowResize() {
@@ -166,6 +256,10 @@ window.addEventListener("resize", onWindowResize);
 // Render loop
 function animate() {
   requestAnimationFrame(animate);
+  
+  // Update physics simulation
+  updatePhysics();
+  
   controls.update();
   renderer.render(scene, camera);
 }
