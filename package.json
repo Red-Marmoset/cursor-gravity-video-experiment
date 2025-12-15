@@ -1,0 +1,14 @@
+{
+  "name": "cursor-gravity-experiment",
+  "version": "1.0.0",
+  "description": "Deterministic 3D point sprites in a unit cube using Three.js",
+  "private": true,
+  "scripts": {
+    "serve": "npx serve ."
+  },
+  "dependencies": {
+    "three": "^0.161.0"
+  }
+}
+
+

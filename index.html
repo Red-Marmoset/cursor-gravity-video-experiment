@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Deterministic 3D Point Sprites in Unit Cube</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #050816 0, #02040a 55%, #000 100%);
+        color: #f5f5f5;
+      }
+
+      #app {
+        position: fixed;
+        inset: 0;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      .ui-overlay {
+        position: fixed;
+        top: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0.75rem 1.5rem;
+        border-radius: 999px;
+        background: rgba(10, 10, 20, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        pointer-events: none;
+        font-size: 0.85rem;
+        z-index: 10;
+      }
+
+      .ui-title {
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 0.78rem;
+        color: #a3b3ff;
+      }
+
+      .ui-hint {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        color: #d0d4ff;
+      }
+
+      .key {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.6rem;
+        padding: 0.1rem 0.5rem;
+        border-radius: 0.4rem;
+        background: radial-gradient(circle at top, #262b4b 0, #15182b 60%, #050818 100%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6);
+        font-size: 0.7rem;
+      }
+
+      .legend {
+        position: fixed;
+        bottom: 1.2rem;
+        right: 1.2rem;
+        padding: 0.6rem 1rem;
+        border-radius: 0.75rem;
+        background: rgba(5, 8, 20, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 0.75rem;
+        color: #9da3c6;
+        backdrop-filter: blur(8px);
+        max-width: 220px;
+      }
+
+      .legend-title {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: #c7ccff;
+      }
+
+      .legend span {
+        color: #7de7ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div class="ui-overlay">
+      <div class="ui-title">Unit Cube Point Cloud</div>
+      <div class="ui-hint">
+        <span><span class="key">LMB</span> Rotate</span>
+        <span><span class="key">RMB</span> Pan</span>
+        <span><span class="key">Wheel</span> Zoom</span>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-title">Deterministic layout</div>
+      The point sprites are pseudo-randomly distributed inside a
+      <span>unit cube</span> using a fixed seed, so every visit shows the same
+      configuration.
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
+
+
